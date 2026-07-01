@@ -8,6 +8,8 @@ import (
 
 	"github.com/dmitrymack/go-course-project.git/internal/config"
 	"github.com/dmitrymack/go-course-project.git/internal/handler"
+	"github.com/dmitrymack/go-course-project.git/internal/middleware"
+	"github.com/dmitrymack/go-course-project.git/internal/service"
 	"github.com/dmitrymack/go-course-project.git/internal/storage"
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-migrate/migrate/v4"
@@ -21,7 +23,7 @@ func main() {
 
 	err := runMigrations(cfg.DSN)
 	if err != nil {
-		log.Printf("Migration failed: %v", err)
+		log.Fatal(err)
 	}
 
 	postgres, err = storage.NewPostgres(context.Background(), cfg.DSN)
@@ -30,11 +32,21 @@ func main() {
 	}
 
 	defer postgres.Close(context.Background())
+	authService := service.NewAuthService(postgres)
 
-	h := handler.NewHandler(postgres)
+	h := handler.NewHandler(postgres, authService)
 	r := chi.NewRouter()
 
 	r.Get("/ping", h.PingDatabase)
+
+	r.Route("/api/user", func(r chi.Router) {
+		r.Post("/login", h.Login)
+		r.Post("/register", h.Register)
+
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.AuthorizerHandler)
+		})
+	})
 
 	err = http.ListenAndServe(cfg.ServerAddress, r)
 
