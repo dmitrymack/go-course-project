@@ -10,7 +10,7 @@ import (
 	"github.com/dmitrymack/go-course-project.git/internal/handler"
 	"github.com/dmitrymack/go-course-project.git/internal/middleware"
 	"github.com/dmitrymack/go-course-project.git/internal/service"
-	"github.com/dmitrymack/go-course-project.git/internal/storage"
+	"github.com/dmitrymack/go-course-project.git/internal/storage/DB"
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
@@ -32,9 +32,9 @@ func main() {
 	}
 
 	defer postgres.Close(context.Background())
-	authService := service.NewAuthService(postgres)
+	service := service.NewService(postgres)
 
-	h := handler.NewHandler(postgres, authService)
+	h := handler.NewHandler(postgres, service)
 	r := chi.NewRouter()
 
 	r.Get("/ping", h.PingDatabase)
@@ -45,6 +45,8 @@ func main() {
 
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.AuthorizerHandler)
+			r.Get("/orders", h.GetUserOrders)
+			r.Post("/orders", h.LoadOrder)
 		})
 	})
 
