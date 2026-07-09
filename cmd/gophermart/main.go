@@ -37,6 +37,8 @@ func main() {
 	clientVar := client.NewClient(cfg.AccrualAddress)
 	serviceVar := service.NewService(postgres, clientVar)
 
+	go serviceVar.StartAccrualWorker(context.Background())
+
 	h := handler.NewHandler(postgres, serviceVar)
 	r := chi.NewRouter()
 

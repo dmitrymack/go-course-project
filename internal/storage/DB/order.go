@@ -34,8 +34,6 @@ func (p *Postgres) FindOrderByNumber(ctx context.Context, number string) (model.
 }
 
 func (p *Postgres) GetOrdersByUser(ctx context.Context, userID int64) ([]model.Order, error) {
-	var orders []model.Order
-
 	rows, err := p.Pool.Query(ctx,
 		"SELECT id, user_id, number, status, accrual, uploaded_at FROM orders WHERE user_id = $1 ORDER BY uploaded_at DESC",
 		userID,
@@ -47,29 +45,7 @@ func (p *Postgres) GetOrdersByUser(ctx context.Context, userID int64) ([]model.O
 
 	defer rows.Close()
 
-	for rows.Next() {
-		var order model.Order
-
-		err := rows.Scan(
-			&order.ID,
-			&order.UserID,
-			&order.Number,
-			&order.Status,
-			&order.Accrual,
-			&order.UploadedAt,
-		)
-		if err != nil {
-			return nil, err
-		}
-
-		orders = append(orders, order)
-	}
-
-	if err = rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return orders, nil
+	return proceedOrderRows(rows)
 }
 
 func (p *Postgres) CreateOrder(ctx context.Context, number string, userID int64) (model.Order, error) {
@@ -92,4 +68,56 @@ func (p *Postgres) CreateOrder(ctx context.Context, number string, userID int64)
 	}
 
 	return order, nil
+}
+
+func (p *Postgres) GetUnfinishedOrders(ctx context.Context) ([]model.Order, error) {
+	rows, err := p.Pool.Query(ctx,
+		"SELECT id, user_id, number, status, accrual, uploaded_at FROM orders WHERE status = ANY($1)",
+		model.GetUnfinishedStatuses(),
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	return proceedOrderRows(rows)
+}
+
+func (p *Postgres) UpdateOrder(ctx context.Context, order model.Order) error {
+	_, err := p.Pool.Exec(ctx,
+		"UPDATE orders SET status = $1, accrual = $2 WHERE id = $3",
+		order.Status, order.Accrual, order.ID,
+	)
+
+	return err
+}
+
+func proceedOrderRows(rows pgx.Rows) ([]model.Order, error) {
+	var orders []model.Order
+
+	for rows.Next() {
+		var order model.Order
+
+		err := rows.Scan(
+			&order.ID,
+			&order.UserID,
+			&order.Number,
+			&order.Status,
+			&order.Accrual,
+			&order.UploadedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		orders = append(orders, order)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return orders, nil
 }
