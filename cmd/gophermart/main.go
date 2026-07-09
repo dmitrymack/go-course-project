@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/dmitrymack/go-course-project.git/internal/client"
 	"github.com/dmitrymack/go-course-project.git/internal/config"
 	"github.com/dmitrymack/go-course-project.git/internal/handler"
 	"github.com/dmitrymack/go-course-project.git/internal/middleware"
@@ -32,9 +33,11 @@ func main() {
 	}
 
 	defer postgres.Close(context.Background())
-	service := service.NewService(postgres)
 
-	h := handler.NewHandler(postgres, service)
+	clientVar := client.NewClient(cfg.AccrualAddress)
+	serviceVar := service.NewService(postgres, clientVar)
+
+	h := handler.NewHandler(postgres, serviceVar)
 	r := chi.NewRouter()
 
 	r.Get("/ping", h.PingDatabase)

@@ -16,6 +16,6 @@ type Order struct {
 	UserID     int64
 	Number     string
 	Status     OrderStatus
-	Accrual    *int
+	Accrual    *float64
 	UploadedAt time.Time
 }

@@ -1,13 +1,18 @@
 package service
 
-import storage "github.com/dmitrymack/go-course-project.git/internal/storage/DB"
+import (
+	"github.com/dmitrymack/go-course-project.git/internal/client"
+	storage "github.com/dmitrymack/go-course-project.git/internal/storage/DB"
+)
 
 type Service struct {
-	db *storage.Postgres
+	db     *storage.Postgres
+	client *client.Client
 }
 
-func NewService(postgres *storage.Postgres) *Service {
+func NewService(postgres *storage.Postgres, client *client.Client) *Service {
 	return &Service{
-		db: postgres,
+		db:     postgres,
+		client: client,
 	}
 }
