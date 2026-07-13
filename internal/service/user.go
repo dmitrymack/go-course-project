@@ -5,34 +5,24 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dmitrymack/go-course-project.git/internal/storage"
+	"github.com/dmitrymack/go-course-project.git/internal/storage/DB"
 	"github.com/golang-jwt/jwt/v4"
 	_ "github.com/joho/godotenv/autoload"
 	"golang.org/x/crypto/bcrypt"
 )
-
-type AuthService struct {
-	db *storage.Postgres
-}
 
 type Claims struct {
 	jwt.RegisteredClaims
 	UserID int64
 }
 
-func NewAuthService(postgres *storage.Postgres) *AuthService {
-	return &AuthService{
-		db: postgres,
-	}
-}
-
-func (a *AuthService) RegisterUser(ctx context.Context, login string, password string) (string, error) {
+func (s *Service) RegisterUser(ctx context.Context, login string, password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return "", err
 	}
 
-	user, err := a.db.CreateUser(ctx, login, hash)
+	user, err := s.db.CreateUser(ctx, login, hash)
 	if err != nil {
 		return "", err
 	}
@@ -45,7 +35,7 @@ func (a *AuthService) RegisterUser(ctx context.Context, login string, password s
 	return token, nil
 }
 
-func (a *AuthService) LoginUser(ctx context.Context, login string, password string) (string, error) {
+func (a *Service) LoginUser(ctx context.Context, login string, password string) (string, error) {
 	user, err := a.db.GetUserByLogin(ctx, login)
 	if err != nil {
 		return "", err

@@ -6,11 +6,12 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/dmitrymack/go-course-project.git/internal/client"
 	"github.com/dmitrymack/go-course-project.git/internal/config"
 	"github.com/dmitrymack/go-course-project.git/internal/handler"
 	"github.com/dmitrymack/go-course-project.git/internal/middleware"
 	"github.com/dmitrymack/go-course-project.git/internal/service"
-	"github.com/dmitrymack/go-course-project.git/internal/storage"
+	"github.com/dmitrymack/go-course-project.git/internal/storage/DB"
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
@@ -32,9 +33,13 @@ func main() {
 	}
 
 	defer postgres.Close(context.Background())
-	authService := service.NewAuthService(postgres)
 
-	h := handler.NewHandler(postgres, authService)
+	clientVar := client.NewClient(cfg.AccrualAddress)
+	serviceVar := service.NewService(postgres, clientVar)
+
+	go serviceVar.StartAccrualWorker(context.Background())
+
+	h := handler.NewHandler(postgres, serviceVar)
 	r := chi.NewRouter()
 
 	r.Get("/ping", h.PingDatabase)
@@ -45,6 +50,8 @@ func main() {
 
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.AuthorizerHandler)
+			r.Get("/orders", h.GetUserOrders)
+			r.Post("/orders", h.LoadOrder)
 		})
 	})
 

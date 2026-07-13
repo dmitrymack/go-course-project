@@ -1,0 +1,2 @@
+DROP INDEX IF EXISTS idx_order_number;
+DROP TABLE IF EXISTS orders;
