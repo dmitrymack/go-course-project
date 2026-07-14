@@ -52,6 +52,10 @@ func main() {
 			r.Use(middleware.AuthorizerHandler)
 			r.Get("/orders", h.GetUserOrders)
 			r.Post("/orders", h.LoadOrder)
+
+			r.Get("/balance", h.GetUserBalance)
+			r.Post("/balance/widhdraw", h.Withdraw)
+			r.Get("/widhdrawals", h.GetUserWithdrawals)
 		})
 	})
 
