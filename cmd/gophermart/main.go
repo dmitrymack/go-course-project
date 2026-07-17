@@ -42,8 +42,6 @@ func main() {
 	h := handler.NewHandler(postgres, serviceVar)
 	r := chi.NewRouter()
 
-	r.Get("/ping", h.PingDatabase)
-
 	r.Route("/api/user", func(r chi.Router) {
 		r.Post("/login", h.Login)
 		r.Post("/register", h.Register)

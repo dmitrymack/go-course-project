@@ -5,17 +5,9 @@ import (
 	"errors"
 
 	"github.com/dmitrymack/go-course-project.git/internal/model"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 var ErrInsufficientFunds = errors.New("insufficient funds")
-
-type Querier interface {
-	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
-	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
-}
 
 func (p *Postgres) GetUserBalance(ctx context.Context, userID int64) (model.Balance, error) {
 	return p.getUserBalance(ctx, p.Pool, userID)

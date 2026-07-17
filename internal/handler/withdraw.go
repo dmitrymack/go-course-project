@@ -37,10 +37,11 @@ func (h *Handler) GetUserWithdrawals(w http.ResponseWriter, r *http.Request) {
 	withdrawals, err := h.service.GetUserWithdrawals(r.Context(), userID)
 	if err != nil {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
 	}
 
 	if len(withdrawals) == 0 {
-		http.Error(w, http.StatusText(http.StatusNoContent), http.StatusNoContent)
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 
@@ -64,6 +65,7 @@ func (h *Handler) Withdraw(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
+	defer r.Body.Close()
 
 	err = h.service.Withdraw(r.Context(), userID, withdrawRequest.Order, withdrawRequest.Sum)
 
