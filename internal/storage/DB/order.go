@@ -15,22 +15,7 @@ var ErrOrderExist = errors.New("order already exists")
 var ErrOrderBelongsToAnotherUser = errors.New("order belongs to another user")
 
 func (p *Postgres) FindOrderByNumber(ctx context.Context, number string) (model.Order, error) {
-	var order model.Order
-
-	err := p.Pool.QueryRow(ctx,
-		"SELECT id, user_id, number, status, accrual, uploaded_at FROM orders WHERE number = $1",
-		number,
-	).Scan(&order.ID, &order.UserID, &order.Number, &order.Status, &order.Accrual, &order.UploadedAt)
-
-	if errors.Is(err, pgx.ErrNoRows) {
-		return model.Order{}, ErrOrderNotFound
-	}
-
-	if err != nil {
-		return model.Order{}, err
-	}
-
-	return order, nil
+	return p.findOrderByNumber(ctx, p.Pool, number)
 }
 
 func (p *Postgres) GetOrdersByUser(ctx context.Context, userID int64) ([]model.Order, error) {
@@ -120,4 +105,23 @@ func proceedOrderRows(rows pgx.Rows) ([]model.Order, error) {
 	}
 
 	return orders, nil
+}
+
+func (p *Postgres) findOrderByNumber(ctx context.Context, q Querier, number string) (model.Order, error) {
+	var order model.Order
+
+	err := q.QueryRow(ctx,
+		"SELECT id, user_id, number, status, accrual, uploaded_at FROM orders WHERE number = $1",
+		number,
+	).Scan(&order.ID, &order.UserID, &order.Number, &order.Status, &order.Accrual, &order.UploadedAt)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return model.Order{}, ErrOrderNotFound
+	}
+
+	if err != nil {
+		return model.Order{}, err
+	}
+
+	return order, nil
 }
