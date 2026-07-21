@@ -52,8 +52,8 @@ func main() {
 			r.Post("/orders", h.LoadOrder)
 
 			r.Get("/balance", h.GetUserBalance)
-			r.Post("/balance/widhdraw", h.Withdraw)
-			r.Get("/widhdrawals", h.GetUserWithdrawals)
+			r.Post("/balance/withdraw", h.Withdraw)
+			r.Get("/withdrawals", h.GetUserWithdrawals)
 		})
 	})
 
