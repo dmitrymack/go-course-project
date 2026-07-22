@@ -47,7 +47,7 @@ func TestGetUserWithdrawals(t *testing.T) {
 
 	now := time.Now()
 
-	mock.ExpectQuery("SELECT o.number").
+	mock.ExpectQuery("SELECT order_num").
 		WithArgs(int64(1)).
 		WillReturnRows(
 			pgxmock.NewRows([]string{

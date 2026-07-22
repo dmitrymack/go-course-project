@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/dmitrymack/go-course-project.git/internal/service"
 	storage "github.com/dmitrymack/go-course-project.git/internal/storage/DB"
 )
 
@@ -69,7 +70,7 @@ func (h *Handler) Withdraw(w http.ResponseWriter, r *http.Request) {
 
 	err = h.service.Withdraw(r.Context(), userID, withdrawRequest.Order, withdrawRequest.Sum)
 
-	if errors.Is(err, storage.ErrOrderNotFound) || errors.Is(err, storage.ErrOrderBelongsToAnotherUser) {
+	if errors.Is(err, service.ErrInvalidOrderNumber) {
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		return
 	}

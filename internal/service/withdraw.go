@@ -15,5 +15,10 @@ func (s *GeneralService) GetUserWithdrawals(ctx context.Context, userID int64) (
 }
 
 func (s *GeneralService) Withdraw(ctx context.Context, userID int64, orderNum string, sum float64) error {
+	err := LuhnChecking(orderNum)
+	if err != nil {
+		return err
+	}
+
 	return s.db.CreateWithdraw(ctx, userID, orderNum, sum)
 }

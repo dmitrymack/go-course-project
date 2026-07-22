@@ -152,12 +152,6 @@ func TestWithdraw(t *testing.T) {
 			status: http.StatusPaymentRequired,
 		},
 		{
-			name:   "order not found",
-			body:   `{"order":"79927398713","sum":100}`,
-			err:    storage.ErrOrderNotFound,
-			status: http.StatusUnprocessableEntity,
-		},
-		{
 			name:   "internal",
 			body:   `{"order":"79927398713","sum":100}`,
 			err:    errors.New("db"),

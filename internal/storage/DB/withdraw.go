@@ -17,11 +17,10 @@ func (p *Postgres) GetUserWithdrawals(ctx context.Context, userID int64) ([]mode
 	var withdrawals []model.Withdraw
 
 	rows, err := p.Pool.Query(ctx,
-		"SELECT o.number, w.sum, w.processed_at "+
-			"FROM withdrawals w "+
-			"JOIN orders o ON o.id = w.order_id "+
-			"WHERE w.user_id = $1 "+
-			"ORDER BY w.processed_at DESC;",
+		"SELECT order_num, sum, processed_at "+
+			"FROM withdrawals "+
+			"WHERE user_id = $1 "+
+			"ORDER BY processed_at DESC;",
 		userID,
 	)
 
@@ -72,17 +71,9 @@ func (p *Postgres) CreateWithdraw(ctx context.Context, userID int64, orderNum st
 		return ErrInsufficientFunds
 	}
 
-	order, err := p.findOrderByNumber(ctx, tx, orderNum)
-	if err != nil {
-		return err
-	}
-	if order.UserID != userID {
-		return ErrOrderBelongsToAnotherUser
-	}
-
 	_, err = tx.Exec(ctx,
-		"INSERT INTO withdrawals(user_id, order_id, sum) VALUES($1, $2, $3)",
-		userID, order.ID, sum,
+		"INSERT INTO withdrawals(user_id, order_num, sum) VALUES($1, $2, $3)",
+		userID, orderNum, sum,
 	)
 
 	if err != nil {
