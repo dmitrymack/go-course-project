@@ -14,6 +14,10 @@ import (
 var ErrOrderNotRegistered = errors.New("order not registered")
 var ErrTooManyRequests = errors.New("too many requests")
 
+type AccrualClient interface {
+	GetOrder(ctx context.Context, number string) (model.AccrualInfo, error)
+}
+
 type Client struct {
 	baseURL string
 	client  *http.Client
@@ -37,6 +41,7 @@ func (c *Client) GetOrder(ctx context.Context, number string) (model.AccrualInfo
 	if err != nil {
 		return model.AccrualInfo{}, err
 	}
+	defer resp.Body.Close()
 
 	orderInfo := model.AccrualInfo{}
 
@@ -53,7 +58,6 @@ func (c *Client) GetOrder(ctx context.Context, number string) (model.AccrualInfo
 	default:
 		return model.AccrualInfo{}, fmt.Errorf("unexpected status: %d", resp.StatusCode)
 	}
-	defer resp.Body.Close()
 
 	return orderInfo, nil
 }

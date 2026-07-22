@@ -13,11 +13,11 @@ import (
 
 var ErrInvalidOrderNumber = errors.New("invalid order number")
 
-func (s *Service) GetOrders(ctx context.Context, userID int64) ([]model.Order, error) {
+func (s *GeneralService) GetOrders(ctx context.Context, userID int64) ([]model.Order, error) {
 	return s.db.GetOrdersByUser(ctx, userID)
 }
 
-func (s *Service) CreateOrder(ctx context.Context, number string, userID int64) (model.Order, error) {
+func (s *GeneralService) CreateOrder(ctx context.Context, number string, userID int64) (model.Order, error) {
 	err := LuhnChecking(number)
 	if err != nil {
 		return model.Order{}, err
@@ -40,7 +40,7 @@ func (s *Service) CreateOrder(ctx context.Context, number string, userID int64) 
 
 }
 
-func (s *Service) StartAccrualWorker(ctx context.Context) {
+func (s *GeneralService) StartAccrualWorker(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
@@ -57,7 +57,7 @@ func (s *Service) StartAccrualWorker(ctx context.Context) {
 	}
 }
 
-func (s *Service) processOrders(ctx context.Context) {
+func (s *GeneralService) processOrders(ctx context.Context) {
 	orders, err := s.db.GetUnfinishedOrders(ctx)
 	if err != nil {
 		log.Println(err)
@@ -69,7 +69,7 @@ func (s *Service) processOrders(ctx context.Context) {
 	}
 }
 
-func (s *Service) processOrder(ctx context.Context, order model.Order) {
+func (s *GeneralService) processOrder(ctx context.Context, order model.Order) {
 	info, err := s.client.GetOrder(ctx, order.Number)
 	if err != nil {
 

@@ -6,11 +6,11 @@ import (
 )
 
 type Handler struct {
-	database storage.Database
-	service  *service.Service
+	database storage.Storage
+	service  service.Service
 }
 
-func NewHandler(db storage.Database, service *service.Service) *Handler {
+func NewHandler(db storage.Storage, service service.Service) *Handler {
 	return &Handler{
 		database: db,
 		service:  service,

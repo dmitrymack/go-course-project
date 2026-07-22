@@ -16,7 +16,7 @@ type Claims struct {
 	UserID int64
 }
 
-func (s *Service) RegisterUser(ctx context.Context, login string, password string) (string, error) {
+func (s *GeneralService) RegisterUser(ctx context.Context, login string, password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return "", err
@@ -35,7 +35,7 @@ func (s *Service) RegisterUser(ctx context.Context, login string, password strin
 	return token, nil
 }
 
-func (a *Service) LoginUser(ctx context.Context, login string, password string) (string, error) {
+func (a *GeneralService) LoginUser(ctx context.Context, login string, password string) (string, error) {
 	user, err := a.db.GetUserByLogin(ctx, login)
 	if err != nil {
 		return "", err
